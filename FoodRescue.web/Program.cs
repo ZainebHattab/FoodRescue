@@ -39,6 +39,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
+    await CategorySeeder.SeedAsync(db);
 }
 app.UseHttpsRedirection();
 app.UseRouting();
