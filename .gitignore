@@ -484,3 +484,5 @@ $RECYCLE.BIN/
 # local databases and secrets
 *.db
 .env
+
+FoodRescue.Web/wwwroot/uploads/

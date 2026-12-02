@@ -8,6 +8,7 @@ namespace FoodRescue.web.Services
     public class OfferService : IOfferService
     {
         private readonly ApplicationDbContext _db;
+        private readonly IImageService _images;
 
         // Tunisia is UTC+1 all year (no daylight saving time).
         private static readonly TimeSpan TunisOffset = TimeSpan.FromHours(1);
@@ -18,9 +19,10 @@ namespace FoodRescue.web.Services
         private static DateTime ToLocal(DateTime utc) =>
             DateTime.SpecifyKind(utc + TunisOffset, DateTimeKind.Unspecified);
 
-        public OfferService(ApplicationDbContext db)
+        public OfferService(ApplicationDbContext db, IImageService images)
         {
             _db = db;
+            _images = images;
         }
 
         public async Task<List<Offer>> GetByOwnerAsync(string ownerId)
@@ -60,7 +62,8 @@ namespace FoodRescue.web.Services
                 DiscountedPrice = o.DiscountedPrice,
                 QuantityAvailable = o.QuantityAvailable,
                 PickupStart = ToLocal(o.PickupStartUtc),
-                PickupEnd = ToLocal(o.PickupEndUtc)
+                PickupEnd = ToLocal(o.PickupEndUtc),
+                ExistingImageUrl = o.ImageUrl
             };
         }
 
@@ -73,6 +76,14 @@ namespace FoodRescue.web.Services
             var categoryExists = await _db.Categories.AnyAsync(c => c.Id == model.CategoryId);
             if (!categoryExists) return (false, "Unknown category.");
 
+            string? imageUrl = null;
+            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            {
+                var (ok, error, url) = await _images.SaveAsync(model.ImageFile);
+                if (!ok) return (false, error);
+                imageUrl = url;
+            }
+
             var offer = new Offer
             {
                 StoreId = model.StoreId,
@@ -84,6 +95,7 @@ namespace FoodRescue.web.Services
                 QuantityAvailable = model.QuantityAvailable,
                 PickupStartUtc = ToUtc(model.PickupStart),
                 PickupEndUtc = ToUtc(model.PickupEnd),
+                ImageUrl = imageUrl,
                 Status = OfferStatus.Draft
             };
             _db.Offers.Add(offer);
@@ -106,6 +118,15 @@ namespace FoodRescue.web.Services
             var categoryExists = await _db.Categories.AnyAsync(c => c.Id == model.CategoryId);
             if (!categoryExists) return (false, "Unknown category.");
 
+            string? oldImageUrl = null;
+            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            {
+                var (ok, error, url) = await _images.SaveAsync(model.ImageFile);
+                if (!ok) return (false, error);
+                oldImageUrl = offer.ImageUrl;
+                offer.ImageUrl = url;
+            }
+
             offer.StoreId = model.StoreId;
             offer.CategoryId = model.CategoryId;
             offer.Title = model.Title;
@@ -117,6 +138,9 @@ namespace FoodRescue.web.Services
             offer.PickupEndUtc = ToUtc(model.PickupEnd);
 
             await _db.SaveChangesAsync();
+
+            // Delete the replaced picture only after the database save succeeded.
+            _images.Delete(oldImageUrl);
             return (true, null);
         }
 

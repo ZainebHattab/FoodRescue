@@ -29,6 +29,7 @@ else
     <table class="table align-middle">
         <thead>
             <tr>
+                <th></th>
                 <th>Title</th>
                 <th>Store</th>
                 <th>Category</th>
@@ -44,8 +45,19 @@ else
             {
                 var expired = o.PickupEndUtc < DateTime.UtcNow;
                 <tr>
+                    <td style="width: 90px;">
+                        @if (!string.IsNullOrEmpty(o.ImageUrl))
+                        {
+                            <img src="@o.ImageUrl" alt="@o.Title" style="width: 80px; height: 60px; object-fit: cover;" class="rounded" />
+                        }
+                        else
+                        {
+                            <div class="bg-light text-muted small d-flex align-items-center justify-content-center rounded"
+                                 style="width: 80px; height: 60px;">No photo</div>
+                        }
+                    </td>
                     <td>@o.Title</td>
-                    <td>@o.Store.Name</td>
+                                        <td>@o.Store.Name</td>
                     <td>@o.Category.Name</td>
                     <td>
                         <del class="text-muted">@o.OriginalPrice.ToString("0.00")</del>

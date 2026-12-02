@@ -22,6 +22,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddScoped<IStoreService, StoreService>();
 builder.Services.AddScoped<IOfferService, OfferService>();
+builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

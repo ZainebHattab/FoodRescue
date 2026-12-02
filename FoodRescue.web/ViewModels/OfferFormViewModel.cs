@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace FoodRescue.web.ViewModels
 {
@@ -40,6 +41,13 @@ namespace FoodRescue.web.ViewModels
         [DataType(DataType.DateTime)]
         [Display(Name = "Pickup end")]
         public DateTime PickupEnd { get; set; }
+
+        // Optional picture uploaded by the owner (jpg, png, webp, max 2 MB).
+        [Display(Name = "Picture")]
+        public IFormFile? ImageFile { get; set; }
+
+        // Current picture path, shown on the Edit page only. Filled by the server.
+        public string? ExistingImageUrl { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
