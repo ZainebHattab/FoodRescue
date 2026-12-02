@@ -1,0 +1,47 @@
+﻿@model List<FoodRescue.web.Models.Entities.Store>
+
+@{
+    ViewData["Title"] = "Stores awaiting approval";
+}
+
+<h1>Stores awaiting approval</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No store is waiting for approval.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>City</th>
+                <th>Address</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Name</td>
+                    <td>@s.City</td>
+                    <td>@s.Address</td>
+                    <td>@s.Description</td>
+                    <td>
+                        <form asp-action="Approve" asp-route-id="@s.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

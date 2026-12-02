@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using FoodRescue.web.Data;
-
+using FoodRescue.web.Services;
 
 
 
@@ -19,6 +19,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddScoped<IStoreService, StoreService>();
+builder.Services.AddScoped<IOfferService, OfferService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

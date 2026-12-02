@@ -1,0 +1,82 @@
+﻿@model FoodRescue.web.ViewModels.OfferFormViewModel
+
+@{
+    ViewData["Title"] = "Create an offer";
+}
+
+<h1>Create an offer</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="StoreId" class="form-label"></label>
+                <select asp-for="StoreId" asp-items="(SelectList)ViewBag.Stores" class="form-select">
+                    <option value="0">-- Choose a store --</option>
+                </select>
+                <span asp-validation-for="StoreId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" asp-items="(SelectList)ViewBag.Categories" class="form-select">
+                    <option value="0">-- Choose a category --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="OriginalPrice" class="form-label"></label>
+                    <input asp-for="OriginalPrice" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="OriginalPrice" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DiscountedPrice" class="form-label"></label>
+                    <input asp-for="DiscountedPrice" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="DiscountedPrice" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="QuantityAvailable" class="form-label"></label>
+                <input asp-for="QuantityAvailable" type="number" min="1" class="form-control" />
+                <span asp-validation-for="QuantityAvailable" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PickupStart" class="form-label"></label>
+                    <input asp-for="PickupStart" class="form-control" />
+                    <span asp-validation-for="PickupStart" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PickupEnd" class="form-label"></label>
+                    <input asp-for="PickupEnd" class="form-control" />
+                    <span asp-validation-for="PickupEnd" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save as draft</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,104 @@
+﻿@model List<FoodRescue.web.Models.Entities.Offer>
+@using FoodRescue.web.Models.Entities
+
+@{
+    ViewData["Title"] = "My offers";
+}
+
+<h1>My offers</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create an offer</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">You have no offer yet.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Store</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Pickup (Tunis time)</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                var expired = o.PickupEndUtc < DateTime.UtcNow;
+                <tr>
+                    <td>@o.Title</td>
+                    <td>@o.Store.Name</td>
+                    <td>@o.Category.Name</td>
+                    <td>
+                        <del class="text-muted">@o.OriginalPrice.ToString("0.00")</del>
+                        <strong>@o.DiscountedPrice.ToString("0.00")</strong>
+                    </td>
+                    <td>@o.QuantityAvailable</td>
+                    <td>
+                        @o.PickupStartUtc.AddHours(1).ToString("dd/MM HH:mm")
+                        &rarr;
+                        @o.PickupEndUtc.AddHours(1).ToString("dd/MM HH:mm")
+                    </td>
+                    <td>
+                        @if (o.Status == OfferStatus.Cancelled)
+                        {
+                            <span class="badge bg-secondary">Cancelled</span>
+                        }
+                        else if (o.Status == OfferStatus.Draft)
+                        {
+                            <span class="badge bg-warning text-dark">Draft</span>
+                        }
+                        else if (expired)
+                        {
+                            <span class="badge bg-dark">Expired</span>
+                        }
+                        else if (o.QuantityAvailable == 0)
+                        {
+                            <span class="badge bg-danger">Sold out</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Published</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        @if (o.Status != OfferStatus.Cancelled)
+                        {
+                            <a asp-action="Edit" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        }
+                        @if (o.Status == OfferStatus.Draft)
+                        {
+                            <form asp-action="Publish" asp-route-id="@o.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Publish</button>
+                            </form>
+                        }
+                        @if (o.Status != OfferStatus.Cancelled)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@o.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
