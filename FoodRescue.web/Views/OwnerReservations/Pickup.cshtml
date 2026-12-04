@@ -1,0 +1,23 @@
+﻿@{
+    ViewData["Title"] = "Confirm pickup";
+}
+
+<h1>Confirm pickup</h1>
+<p class="text-muted">Ask the customer for their 6-character pickup code and enter it below.</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-controller="OwnerReservations" asp-action="Pickup" method="post" style="max-width:360px;">
+    <div class="input-group">
+        <input type="text" name="pickupCode" maxlength="10" class="form-control text-uppercase"
+               placeholder="Pickup code" autocomplete="off" autofocus aria-label="Pickup code" />
+        <button type="submit" class="btn btn-success">Confirm</button>
+    </div>
+</form>

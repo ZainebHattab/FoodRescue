@@ -112,7 +112,7 @@ namespace FoodRescue.web.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("FoodRescue.web.Models.Entities.Offer", b =>
@@ -170,7 +170,7 @@ namespace FoodRescue.web.Migrations
 
                     b.HasIndex("Status", "PickupEndUtc");
 
-                    b.ToTable("Offers");
+                    b.ToTable("Offers", (string)null);
                 });
 
             modelBuilder.Entity("FoodRescue.web.Models.Entities.Reservation", b =>
@@ -208,7 +208,7 @@ namespace FoodRescue.web.Migrations
 
                     b.HasIndex("OfferId");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", (string)null);
                 });
 
             modelBuilder.Entity("FoodRescue.web.Models.Entities.Review", b =>
@@ -242,7 +242,7 @@ namespace FoodRescue.web.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("FoodRescue.web.Models.Entities.Store", b =>
@@ -285,7 +285,7 @@ namespace FoodRescue.web.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Stores");
+                    b.ToTable("Stores", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

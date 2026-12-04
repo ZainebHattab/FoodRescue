@@ -1,0 +1,91 @@
+﻿@model List<FoodRescue.web.ViewModels.MyReservationViewModel>
+@using FoodRescue.web.Models.Entities
+@{
+    ViewData["Title"] = "My reservations";
+}
+
+<h1>My reservations</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        You have no reservations yet. <a asp-controller="Browse" asp-action="Index">Browse offers</a>.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var r in Model)
+        {
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a asp-controller="Browse" asp-action="Details" asp-route-id="@r.OfferId">@r.OfferTitle</a>
+                        </h5>
+                        <p class="text-muted mb-2">@r.StoreName, @r.Address, @r.City</p>
+
+                        <p class="mb-2">
+                            <strong>Quantity:</strong> @r.Quantity
+                            &middot;
+                            <strong>Total:</strong> @((r.UnitPrice * r.Quantity).ToString("0.00"))
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Pickup:</strong>
+                            @r.PickupStartUtc.AddHours(1).ToString("dd/MM/yyyy HH:mm")
+                            to
+                            @r.PickupEndUtc.AddHours(1).ToString("HH:mm")
+                        </p>
+
+                        <p class="mb-2">
+                            @switch (r.Status)
+                            {
+                                case ReservationStatus.Reserved:
+                                    <span class="badge bg-primary">Reserved</span>
+                                    break;
+                                case ReservationStatus.PickedUp:
+                                    <span class="badge bg-success">Picked up</span>
+                                    break;
+                                case ReservationStatus.Cancelled:
+                                    <span class="badge bg-secondary">Cancelled</span>
+                                    break;
+                                case ReservationStatus.NoShow:
+                                    <span class="badge bg-danger">No-show</span>
+                                    break;
+                            }
+                        </p>
+
+                        @if (r.Status == ReservationStatus.Reserved)
+                        {
+                            <div class="border rounded p-2 text-center bg-light mb-2">
+                                <div class="text-muted small">Pickup code</div>
+                                <div class="fs-3 fw-bold" style="letter-spacing:4px;">@r.PickupCode</div>
+                            </div>
+                        }
+
+                        @if (r.CanCancel)
+                        {
+                            <form asp-controller="Reservations" asp-action="Cancel" method="post">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Cancel this reservation?');">
+                                    Cancel reservation
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

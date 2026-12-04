@@ -10,6 +10,15 @@
     </ol>
 </nav>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
 <div class="row">
     <div class="col-md-6 mb-3">
         @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
@@ -53,9 +62,25 @@
         {
             <div class="alert alert-warning">Sold out.</div>
         }
+        else if (User.IsInRole("Customer"))
+        {
+            <form asp-controller="Reservations" asp-action="Reserve" method="post" class="mb-3">
+                <input type="hidden" name="offerId" value="@Model.Id" />
+                <div class="input-group" style="max-width:260px;">
+                    <input type="number" name="quantity" value="1" min="1" max="@Model.QuantityAvailable" class="form-control" aria-label="Quantity" />
+                    <button type="submit" class="btn btn-success">Reserve</button>
+                </div>
+            </form>
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="alert alert-info">Only customer accounts can reserve bags.</div>
+        }
         else
         {
-            <div class="alert alert-success">Available for reservation.</div>
+            <div class="alert alert-info">
+                <a asp-area="Identity" asp-page="/Account/Login">Log in</a> as a customer to reserve this bag.
+            </div>
         }
 
         <hr />
