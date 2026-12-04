@@ -61,6 +61,7 @@ else
                         <p class="card-text small text-muted">
                             Pickup: @o.PickupStartUtc.AddHours(1).ToString("dd/MM HH:mm") to @o.PickupEndUtc.AddHours(1).ToString("HH:mm")
                         </p>
+                        <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-primary">Details</a>
                     </div>
                 </div>
             </div>

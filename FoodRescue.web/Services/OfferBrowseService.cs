@@ -9,6 +9,7 @@ namespace FoodRescue.web.Services
     public interface IOfferBrowseService
     {
         Task<OfferBrowseViewModel> SearchAsync(string? city, int? categoryId, decimal? maxPrice, int page);
+        Task<OfferDetailsViewModel?> GetDetailsAsync(int id);
     }
 
     public class OfferBrowseService : IOfferBrowseService
@@ -82,6 +83,33 @@ namespace FoodRescue.web.Services
                 .ToListAsync();
 
             return vm;
+        }
+
+        public async Task<OfferDetailsViewModel?> GetDetailsAsync(int id)
+        {
+            return await _db.Offers.AsNoTracking()
+                .Where(o => o.Id == id
+                         && o.Status == OfferStatus.Published
+                         && o.Store.IsApproved)
+                .Select(o => new OfferDetailsViewModel
+                {
+                    Id = o.Id,
+                    Title = o.Title,
+                    Description = o.Description,
+                    CategoryName = o.Category.Name,
+                    OriginalPrice = o.OriginalPrice,
+                    DiscountedPrice = o.DiscountedPrice,
+                    QuantityAvailable = o.QuantityAvailable,
+                    PickupStartUtc = o.PickupStartUtc,
+                    PickupEndUtc = o.PickupEndUtc,
+                    ImageUrl = o.ImageUrl,
+                    StoreId = o.StoreId,
+                    StoreName = o.Store.Name,
+                    StoreDescription = o.Store.Description,
+                    City = o.Store.City,
+                    Address = o.Store.Address
+                })
+                .FirstOrDefaultAsync();
         }
     }
 }

@@ -19,5 +19,15 @@ namespace FoodRescue.web.Controllers
             var vm = await _service.SearchAsync(city, categoryId, maxPrice, page);
             return View(vm);
         }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            var vm = await _service.GetDetailsAsync(id);
+            if (vm == null)
+            {
+                return NotFound();
+            }
+            return View(vm);
+        }
     }
 }

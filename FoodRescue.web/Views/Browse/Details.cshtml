@@ -1,0 +1,72 @@
+﻿@model FoodRescue.web.ViewModels.OfferDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Offers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Url.Content("~/" + Model.ImageUrl.TrimStart('/'))" class="img-fluid rounded" alt="@Model.Title" />
+        }
+        else
+        {
+            <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height:260px;">No image</div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h1>@Model.Title</h1>
+        <p><span class="badge bg-secondary">@Model.CategoryName</span></p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p>@Model.Description</p>
+        }
+
+        <p class="fs-4">
+            <del class="text-muted">@Model.OriginalPrice.ToString("0.00")</del>
+            <strong>@Model.DiscountedPrice.ToString("0.00")</strong>
+        </p>
+
+        <p>
+            <strong>Pickup:</strong>
+            @Model.PickupStartUtc.AddHours(1).ToString("dd/MM/yyyy HH:mm")
+            to
+            @Model.PickupEndUtc.AddHours(1).ToString("HH:mm")
+        </p>
+
+        <p><strong>Available:</strong> @Model.QuantityAvailable</p>
+
+        @if (Model.IsExpired)
+        {
+            <div class="alert alert-warning">The pickup window of this offer has ended.</div>
+        }
+        else if (Model.IsSoldOut)
+        {
+            <div class="alert alert-warning">Sold out.</div>
+        }
+        else
+        {
+            <div class="alert alert-success">Available for reservation.</div>
+        }
+
+        <hr />
+
+        <h5>@Model.StoreName</h5>
+        @if (!string.IsNullOrWhiteSpace(Model.StoreDescription))
+        {
+            <p>@Model.StoreDescription</p>
+        }
+        <p class="text-muted">@Model.Address, @Model.City</p>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to offers</a>
+    </div>
+</div>
