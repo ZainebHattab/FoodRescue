@@ -1,0 +1,87 @@
+﻿@model FoodRescue.web.ViewModels.OfferBrowseViewModel
+@{
+    ViewData["Title"] = "Available offers";
+}
+
+<h1 class="mb-4">Available offers</h1>
+
+<form method="get" asp-controller="Browse" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <label class="form-label" for="city">City</label>
+        <select id="city" name="city" class="form-select">
+            <option value="">All cities</option>
+            @foreach (var c in Model.Cities)
+            {
+                <option value="@c" selected="@(c == Model.City)">@c</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" asp-for="CategoryId">Category</label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select" name="categoryId">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="maxPrice">Max price</label>
+        <input id="maxPrice" name="maxPrice" type="number" min="0" step="1" value="@Model.MaxPrice" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">No offers match your filters right now.</div>
+}
+else
+{
+    <p class="text-muted">@Model.TotalCount offer(s) found</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var o in Model.Items)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrWhiteSpace(o.ImageUrl))
+                    {
+                        <img src="@Url.Content("~/" + o.ImageUrl.TrimStart('/'))" class="card-img-top" alt="@o.Title" style="height:180px;object-fit:cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@o.Title</h5>
+                        <p class="card-text mb-1">@o.StoreName, @o.City</p>
+                        <p class="card-text mb-1"><span class="badge bg-secondary">@o.CategoryName</span></p>
+                        <p class="card-text mb-1">
+                            <del class="text-muted">@o.OriginalPrice.ToString("0.00")</del>
+                            <strong>@o.DiscountedPrice.ToString("0.00")</strong>
+                        </p>
+                        <p class="card-text mb-1">@o.QuantityAvailable left</p>
+                        <p class="card-text small text-muted">
+                            Pickup: @o.PickupStartUtc.AddHours(1).ToString("dd/MM HH:mm") to @o.PickupEndUtc.AddHours(1).ToString("HH:mm")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <nav class="mt-4">
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-city="@Model.City" asp-route-categoryId="@Model.CategoryId"
+                   asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@(Model.Page - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @Model.Page of @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-city="@Model.City" asp-route-categoryId="@Model.CategoryId"
+                   asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@(Model.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

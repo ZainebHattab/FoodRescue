@@ -24,7 +24,7 @@ builder.Services.AddScoped<IStoreService, StoreService>();
 builder.Services.AddScoped<IOfferService, OfferService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddScoped<IOfferBrowseService, OfferBrowseService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

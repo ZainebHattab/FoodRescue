@@ -1,0 +1,23 @@
+﻿using FoodRescue.web.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodRescue.web.Controllers
+{
+    [AllowAnonymous]
+    public class BrowseController : Controller
+    {
+        private readonly IOfferBrowseService _service;
+
+        public BrowseController(IOfferBrowseService service)
+        {
+            _service = service;
+        }
+
+        public async Task<IActionResult> Index(string? city, int? categoryId, decimal? maxPrice, int page = 1)
+        {
+            var vm = await _service.SearchAsync(city, categoryId, maxPrice, page);
+            return View(vm);
+        }
+    }
+}
