@@ -165,10 +165,5 @@ public class ReviewService : IReviewService
             review.Id, reservationId, info.StoreId, rating);
 
         return ReserveResult.Ok(reservationId);
-
-        if (info.Status != ReservationStatus.PickedUp)
-        {
-            return ReserveResult.Fail("You can only review a reservation after you picked it up.");
-        }
     }
 }
