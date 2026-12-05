@@ -18,6 +18,12 @@ public class MyReservationViewModel
     public DateTime PickupStartUtc { get; set; }
     public DateTime PickupEndUtc { get; set; }
 
-    // Computed, never stored: used by the cancel flow in Step 6.
+    // Filled from the database (does a Review row exist for this reservation?)
+    public bool HasReview { get; set; }
+
+    // Computed, never stored: used by the cancel flow.
     public bool CanCancel => Status == ReservationStatus.Reserved && PickupStartUtc > DateTime.UtcNow;
+
+    // Computed, never stored: the "Leave a review" button appears only when this is true.
+    public bool CanReview => Status == ReservationStatus.PickedUp && !HasReview;
 }

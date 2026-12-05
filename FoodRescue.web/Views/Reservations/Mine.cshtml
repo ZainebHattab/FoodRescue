@@ -83,6 +83,16 @@ else
                                 </button>
                             </form>
                         }
+                        @if (r.CanReview)
+                        {
+                            <a asp-controller="Reviews" asp-action="Create" asp-route-id="@r.Id"
+                               class="btn btn-outline-primary btn-sm">Leave a review</a>
+                        }
+
+                        @if (r.Status == ReservationStatus.PickedUp && r.HasReview)
+                        {
+                            <span class="text-muted small">You reviewed this reservation.</span>
+                        }                                                
                     </div>
                 </div>
             </div>

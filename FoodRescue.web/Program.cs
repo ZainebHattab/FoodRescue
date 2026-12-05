@@ -26,6 +26,7 @@ builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IOfferBrowseService, OfferBrowseService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

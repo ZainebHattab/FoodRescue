@@ -107,7 +107,12 @@ namespace FoodRescue.web.Services
                     StoreName = o.Store.Name,
                     StoreDescription = o.Store.Description,
                     City = o.Store.City,
-                    Address = o.Store.Address
+                    Address = o.Store.Address,
+                    AverageRating = _db.Reviews
+                        .Where(r => r.StoreId == o.StoreId)
+                        .Average(r => (double?)r.Rating),
+                    ReviewCount = _db.Reviews
+                        .Count(r => r.StoreId == o.StoreId)
                 })
                 .FirstOrDefaultAsync();
         }

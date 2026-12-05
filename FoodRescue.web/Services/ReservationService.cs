@@ -94,7 +94,8 @@ public class ReservationService : IReservationService
                 Status = r.Status,
                 CreatedAtUtc = r.CreatedAtUtc,
                 PickupStartUtc = r.Offer.PickupStartUtc,
-                PickupEndUtc = r.Offer.PickupEndUtc
+                PickupEndUtc = r.Offer.PickupEndUtc,
+                HasReview = r.Review != null
             })
             .ToListAsync();
     }

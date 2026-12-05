@@ -19,6 +19,10 @@
         public string City { get; set; } = "";
         public string Address { get; set; } = "";
 
+        // Store rating: null means "no review yet" (never shown as 0 stars)
+        public double? AverageRating { get; set; }
+        public int ReviewCount { get; set; }
+
         // Computed, never stored (see the guide's design decision)
         public bool IsSoldOut => QuantityAvailable <= 0;
         public bool IsExpired => PickupEndUtc < DateTime.UtcNow;
