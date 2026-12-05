@@ -1,0 +1,163 @@
+﻿@using System.Globalization
+@model FoodRescue.web.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<h1 class="mb-4">Admin dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Bags rescued</div>
+                <div class="display-5 fw-bold text-success">@Model.BagsRescued</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Users</div>
+                <div class="display-5 fw-bold">@Model.TotalUsers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Stores</div>
+                <div class="fs-5"><strong>@Model.ApprovedStores</strong> approved</div>
+                <div class="fs-5">
+                    <strong>@Model.PendingStores</strong> pending
+                    @if (Model.PendingStores > 0)
+                    {
+                        <a asp-controller="AdminStores" asp-action="Index" class="btn btn-sm btn-outline-success ms-2">Review</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Reviews</div>
+                <div class="display-5 fw-bold">@Model.ReviewCount</div>
+                <div class="text-muted">
+                    Average:
+                    @(Model.AverageRating.HasValue
+                        ? Model.AverageRating.Value.ToString("0.0", CultureInfo.InvariantCulture) + " / 5"
+                        : "no reviews yet")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">Users by role</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var item in Model.UsersByRole)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@item.Key</span>
+                        <span class="badge bg-secondary">@item.Value</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">Offers by status</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var item in Model.OffersByStatus)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@item.Key</span>
+                        <span class="badge bg-secondary">@item.Value</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">Reservations by status</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var item in Model.ReservationsByStatus)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@item.Key</span>
+                        <span class="badge bg-secondary">@item.Value</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4">Top stores by bags rescued</h2>
+@if (Model.TopStores.Count == 0)
+{
+    <p class="text-muted">No pickup has been confirmed yet.</p>
+}
+else
+{
+    <table class="table table-sm mb-4">
+        <thead>
+            <tr>
+                <th>Store</th>
+                <th>City</th>
+                <th class="text-end">Bags rescued</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.TopStores)
+            {
+                <tr>
+                    <td>@s.StoreName</td>
+                    <td>@s.City</td>
+                    <td class="text-end">@s.BagsRescued</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2 class="h4">Latest reservations</h2>
+@if (Model.LatestReservations.Count == 0)
+{
+    <p class="text-muted">No reservation yet.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Offer</th>
+                <th>Store</th>
+                <th>Customer</th>
+                <th class="text-end">Qty</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.LatestReservations)
+            {
+                <tr>
+                    <td>@r.CreatedAtUtc.AddHours(1).ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@r.OfferTitle</td>
+                    <td>@r.StoreName</td>
+                    <td>@r.CustomerName</td>
+                    <td class="text-end">@r.Quantity</td>
+                    <td>@r.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
