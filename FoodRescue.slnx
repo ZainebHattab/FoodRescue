@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="FoodRescue.Tests/FoodRescue.Tests.csproj" />
-  <Project Path="FoodRescue.web/FoodRescue.web.csproj" />
+  <Project Path="FoodRescue.Web/FoodRescue.web.csproj" />
 </Solution>
