@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    volumes:
+      - sqldata:/var/opt/mssql
+
+  web:
+    build: .
+    depends_on:
+      - db
+    restart: on-failure
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FoodRescueDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Seed__AdminEmail: admin@foodrescue.local
+      Seed__AdminPassword: ${ADMIN_PASSWORD}
+    ports:
+      - "8081:8080"
+    volumes:
+      - uploads:/app/wwwroot/uploads
+
+volumes:
+  sqldata:
+  uploads:

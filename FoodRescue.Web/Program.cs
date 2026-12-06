@@ -28,6 +28,7 @@ builder.Services.AddScoped<IOfferBrowseService, OfferBrowseService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -48,7 +49,11 @@ using (var scope = app.Services.CreateScope())
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
     await CategorySeeder.SeedAsync(db);
 }
-app.UseHttpsRedirection();
+app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
+if (!app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
 app.UseRouting();
 
 app.UseAuthentication();
@@ -63,5 +68,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+app.MapHealthChecks("/health");
 
 app.Run();

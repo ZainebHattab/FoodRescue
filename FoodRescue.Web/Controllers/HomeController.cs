@@ -21,5 +21,15 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-    
+    // Called by UseStatusCodePagesWithReExecute for 404 and other empty error responses.
+    public IActionResult Status(int code)
+    {
+        if (code == 404)
+        {
+            return View("NotFound");
+        }
+
+        return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
 }
