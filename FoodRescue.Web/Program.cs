@@ -1,5 +1,10 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using FoodRescue.web.Data;
 using FoodRescue.web.Services;
 
@@ -20,6 +25,35 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// JWT: the secret key must come from configuration (user secrets in dev, environment variable in Docker)
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "Configuration value 'Jwt:Key' is missing or shorter than 32 characters. " +
+        "Set it with user secrets (dev) or the JWT_KEY variable in .env (Docker).");
+}
+
+// AddDefaultIdentity already made the Identity cookie the default scheme for the MVC pages.
+// Here we only REGISTER the JWT scheme; API controllers will ask for it explicitly.
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = ClaimTypes.NameIdentifier
+        };
+    });
+
 builder.Services.AddScoped<IStoreService, StoreService>();
 builder.Services.AddScoped<IOfferService, OfferService>();
 builder.Services.AddScoped<IImageService, ImageService>();
@@ -30,9 +64,24 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
-// Swagger: lets Swashbuckle discover the API controllers and describe them
+// Swagger: lets Swashbuckle discover the API controllers and describe them,
+// and adds the Authorize button so a JWT can be pasted once and sent with every request
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Log in with POST /api/auth/login, then paste only the token here (without the word Bearer)."
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 
 var app = builder.Build();
 
