@@ -103,7 +103,9 @@ using (var scope = app.Services.CreateScope())
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
     await CategorySeeder.SeedAsync(db);
 }
-app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}"));
 if (!app.Environment.IsProduction())
 {
     app.UseHttpsRedirection();
