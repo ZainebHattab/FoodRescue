@@ -29,6 +29,11 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
+// Swagger: lets Swashbuckle discover the API controllers and describe them
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -55,6 +60,10 @@ if (!app.Environment.IsProduction())
     app.UseHttpsRedirection();
 }
 app.UseRouting();
+
+// Swagger: generates the JSON description (/swagger/v1/swagger.json) and the UI (/swagger)
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseAuthentication();
 app.UseAuthorization();
