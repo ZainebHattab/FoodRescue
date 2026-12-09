@@ -102,6 +102,11 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
     await CategorySeeder.SeedAsync(db);
+    await DemoDataSeeder.SeedUsersAsync(scope.ServiceProvider);
+    await DemoDataSeeder.SeedStoresAsync(scope.ServiceProvider);
+    await DemoOfferSeeder.SeedAsync(scope.ServiceProvider);
+    await DemoReservationSeeder.SeedAsync(scope.ServiceProvider);
+    await DemoReviewSeeder.SeedAsync(scope.ServiceProvider);
 }
 app.UseWhen(
     context => !context.Request.Path.StartsWithSegments("/api"),
