@@ -19,89 +19,95 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<div class="row">
-    <div class="col-md-6 mb-3">
+<div class="row g-4">
+    <div class="col-lg-6">
         @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
         {
-            <img src="@Url.Content("~/" + Model.ImageUrl.TrimStart('/'))" class="img-fluid rounded" alt="@Model.Title" />
+            <img src="@Url.Content("~/" + Model.ImageUrl.TrimStart('/'))" class="img-fluid rounded-3 shadow-sm w-100" alt="@Model.Title" />
         }
         else
         {
-            <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height:260px;">No image</div>
+            <div class="bg-success-subtle text-success rounded-3 d-flex align-items-center justify-content-center py-5">No picture</div>
         }
     </div>
 
-    <div class="col-md-6">
-        <h1>@Model.Title</h1>
-        <p><span class="badge bg-secondary">@Model.CategoryName</span></p>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <span class="badge text-bg-light border mb-2">@Model.CategoryName</span>
+                <h1>@Model.Title</h1>
 
-        @if (!string.IsNullOrWhiteSpace(Model.Description))
-        {
-            <p>@Model.Description</p>
-        }
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p>@Model.Description</p>
+                }
 
-        <p class="fs-4">
-            <del class="text-muted">@Model.OriginalPrice.ToString("0.00")</del>
-            <strong>@Model.DiscountedPrice.ToString("0.00")</strong>
-        </p>
+                <p>
+                    <strong class="fs-3 text-success">@Model.DiscountedPrice.ToString("0.00") TND</strong>
+                    <del class="text-muted ms-2">@Model.OriginalPrice.ToString("0.00")</del>
+                </p>
 
-        <p>
-            <strong>Pickup:</strong>
-            @Model.PickupStartUtc.AddHours(1).ToString("dd/MM/yyyy HH:mm")
-            to
-            @Model.PickupEndUtc.AddHours(1).ToString("HH:mm")
-        </p>
+                <p class="mb-1">
+                    <strong>Pickup:</strong>
+                    @Model.PickupStartUtc.AddHours(1).ToString("dd/MM/yyyy HH:mm")
+                    to
+                    @Model.PickupEndUtc.AddHours(1).ToString("HH:mm")
+                </p>
+                <p><strong>Available:</strong> @Model.QuantityAvailable</p>
 
-        <p><strong>Available:</strong> @Model.QuantityAvailable</p>
-
-        @if (Model.IsExpired)
-        {
-            <div class="alert alert-warning">The pickup window of this offer has ended.</div>
-        }
-        else if (Model.IsSoldOut)
-        {
-            <div class="alert alert-warning">Sold out.</div>
-        }
-        else if (User.IsInRole("Customer"))
-        {
-            <form asp-controller="Reservations" asp-action="Reserve" method="post" class="mb-3">
-                <input type="hidden" name="offerId" value="@Model.Id" />
-                <div class="input-group" style="max-width:260px;">
-                    <input type="number" name="quantity" value="1" min="1" max="@Model.QuantityAvailable" class="form-control" aria-label="Quantity" />
-                    <button type="submit" class="btn btn-success">Reserve</button>
-                </div>
-            </form>
-        }
-        else if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="alert alert-info">Only customer accounts can reserve bags.</div>
-        }
-        else
-        {
-            <div class="alert alert-info">
-                <a asp-area="Identity" asp-page="/Account/Login">Log in</a> as a customer to reserve this bag.
+                @if (Model.IsExpired)
+                {
+                    <div class="alert alert-warning mb-0">The pickup window of this offer has ended.</div>
+                }
+                else if (Model.IsSoldOut)
+                {
+                    <div class="alert alert-warning mb-0">Sold out.</div>
+                }
+                else if (User.IsInRole("Customer"))
+                {
+                    <form asp-controller="Reservations" asp-action="Reserve" method="post">
+                        <input type="hidden" name="offerId" value="@Model.Id" />
+                        <label class="form-label" for="quantity">Quantity</label>
+                        <div class="input-group">
+                            <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.QuantityAvailable" class="form-control" />
+                            <button type="submit" class="btn btn-primary px-4">Reserve</button>
+                        </div>
+                    </form>
+                }
+                else if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="alert alert-info mb-0">Only customer accounts can reserve bags.</div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+                        <a asp-area="Identity" asp-page="/Account/Login">Log in</a> as a customer to reserve this bag.
+                    </div>
+                }
             </div>
-        }
+        </div>
 
-        <hr />
-
-        <h5>@Model.StoreName</h5>
-        @if (Model.AverageRating.HasValue)
-        {
-            <p class="mb-2">
-                <span class="text-warning fw-bold">@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) &#9733;</span>
-                <a asp-action="Store" asp-route-id="@Model.StoreId" class="small">(@Model.ReviewCount @(Model.ReviewCount == 1 ? "review" : "reviews"))</a>
-            </p>
-        }
-        else
-        {
-            <p class="text-muted small mb-2">No reviews yet.</p>
-        }
-        @if (!string.IsNullOrWhiteSpace(Model.StoreDescription))
-        {
-            <p>@Model.StoreDescription</p>
-        }
-        <p class="text-muted">@Model.Address, @Model.City</p>
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h5">@Model.StoreName</h2>
+                @if (Model.AverageRating.HasValue)
+                {
+                    <p class="mb-2">
+                        <span class="text-warning fw-bold">@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) &#9733;</span>
+                        <a asp-action="Store" asp-route-id="@Model.StoreId" class="small">(@Model.ReviewCount @(Model.ReviewCount == 1 ? "review" : "reviews"))</a>
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted small mb-2">No reviews yet.</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.StoreDescription))
+                {
+                    <p>@Model.StoreDescription</p>
+                }
+                <p class="text-muted mb-0">@Model.Address, @Model.City</p>
+            </div>
+        </div>
 
         <a asp-action="Index" class="btn btn-outline-secondary">Back to offers</a>
     </div>
