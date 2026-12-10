@@ -17,6 +17,8 @@ services:
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FoodRescueDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
       Seed__AdminEmail: admin@foodrescue.local
       Seed__AdminPassword: ${ADMIN_PASSWORD}
+      Seed__DemoPassword: ${DEMO_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
     ports:
       - "8081:8080"
     volumes:
